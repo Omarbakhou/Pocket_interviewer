@@ -1,0 +1,19 @@
+Description de l'Architecture et du Rôle du Backend
+Le backend de l'application a été conçu comme une API RESTful légère et performante, développée en Node.js avec le framework Express.js. Son rôle principal est d'agir en tant qu'intermédiaire (API Gateway) entre l'application cliente (Android) et l'intelligence artificielle de Google (API Gemini).
+
+L'utilisation d'un backend dédié, plutôt que d'appeler l'IA directement depuis l'application mobile, répond à plusieurs bonnes pratiques :
+
+Sécurité : La clé d'API Google Gemini est protégée côté serveur et n'est pas exposée dans le code source de l'application Android, évitant ainsi tout risque de fuite ou de piratage.
+Centralisation de la logique métier (Prompt Engineering) : Le formatage du prompt envoyé à l'IA est géré par le serveur, ce qui permet d'ajuster le comportement de l'évaluation sans avoir à déployer de nouvelles mises à jour sur les téléphones des utilisateurs.
+Technologies utilisées
+Environnement d'exécution : Node.js configuré en mode ES Modules (utilisation de la syntaxe moderne import/export).
+Framework serveur : Express.js pour le routage et le traitement des requêtes HTTP.
+Sécurité et communication : Middleware cors pour autoriser les requêtes cross-origin et express.json() pour le traitement natif des payloads JSON.
+Intelligence Artificielle : SDK officiel @google/generative-ai pour communiquer avec le modèle gemini-pro.
+Fonctionnalités Principales (Endpoint : POST /api/evaluate)
+La route principale de l'API permet d'évaluer les réponses d'un utilisateur lors d'une simulation d'entretien. Le cycle de vie d'une requête se déroule en plusieurs étapes :
+
+Réception des données : Le serveur reçoit une requête POST contenant la question posée par le recruteur et la réponse formulée par le candidat.
+Génération du Prompt : Le backend construit un prompt structuré donnant à Gemini le rôle d'un "recruteur expert". L'IA a pour consigne stricte de noter la réponse sur 10 et de fournir un conseil.
+Traitement et Extraction : Afin de garantir l'interopérabilité avec l'application mobile, le backend force l'IA à répondre au format JSON. Une fois la réponse de l'IA reçue, une expression régulière (Regex) nettoie le texte pour extraire et parser uniquement l'objet JSON (sécurisant ainsi l'API contre les hallucinations de texte de l'IA).
+Tolérance aux pannes (Fallback) : Un bloc try/catch est implémenté. En cas d'indisponibilité des serveurs de Google ou de timeout, le serveur renvoie automatiquement une note par défaut et un message d'erreur contrôlé, garantissant ainsi que l'application Android ne crashera jamais pendant une démonstration.
